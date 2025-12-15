@@ -1,0 +1,14 @@
+artifact_uri: file:///home/ahmed/ahmed-souilah-ds8-ml_project/mlruns/710724840134969004/3b2b5848b9154feb8a8cdacf7d813cf0/artifacts
+end_time: 1765034334515
+entry_point_name: ''
+experiment_id: '710724840134969004'
+lifecycle_stage: active
+run_id: 3b2b5848b9154feb8a8cdacf7d813cf0
+run_name: secretive-hare-14
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1765034334401
+status: 3
+tags: []
+user_id: ahmed

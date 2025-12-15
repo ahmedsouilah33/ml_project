@@ -68,3 +68,5 @@ jobs:
           path: predictions.csv              # ou le nom de ton fichier de sortie
 
 
+env:
+  DB_PATH: ":memory:"

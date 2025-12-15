@@ -1,0 +1,14 @@
+artifact_uri: file:///home/ahmed/ahmed-souilah-ds8-ml_project/mlruns/710724840134969004/a4949a299bc141f6b9401ddd167599d4/artifacts
+end_time: 1765033867316
+entry_point_name: ''
+experiment_id: '710724840134969004'
+lifecycle_stage: active
+run_id: a4949a299bc141f6b9401ddd167599d4
+run_name: fortunate-lamb-550
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1765033867189
+status: 3
+tags: []
+user_id: ahmed

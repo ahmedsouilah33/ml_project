@@ -1,0 +1,14 @@
+artifact_uri: file:///home/ahmed/ahmed-souilah-ds8-ml_project/mlruns/710724840134969004/b9ea1492bd5d4524a88f6787688baadd/artifacts
+end_time: 1764947951038
+entry_point_name: ''
+experiment_id: '710724840134969004'
+lifecycle_stage: active
+run_id: b9ea1492bd5d4524a88f6787688baadd
+run_name: rebellious-sloth-230
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1764947950995
+status: 3
+tags: []
+user_id: ahmed

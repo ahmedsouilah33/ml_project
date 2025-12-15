@@ -1,0 +1,14 @@
+artifact_uri: file:///home/ahmed/ahmed-souilah-ds8-ml_project/mlruns/710724840134969004/1c62bc7d6ec94f7185cf140ecdac9163/artifacts
+end_time: 1764947954257
+entry_point_name: ''
+experiment_id: '710724840134969004'
+lifecycle_stage: active
+run_id: 1c62bc7d6ec94f7185cf140ecdac9163
+run_name: honorable-fawn-240
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1764947954195
+status: 3
+tags: []
+user_id: ahmed

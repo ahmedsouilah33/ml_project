@@ -1,5 +1,7 @@
 import pickle
 import warnings
+import mlflow
+import mlflow.sklearn
 
 import numpy as np
 import pandas as pd
@@ -8,6 +10,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.preprocessing import StandardScaler
 
+
 warnings.filterwarnings("ignore")
 
 # Préprocessing
@@ -15,10 +18,10 @@ target_encoder = {"Y": 1, "N": 0}
 preprocessing_params = {}
 
 
+# ---------------------------
+#   PREPROCESSING
+# ---------------------------
 def encode_categorical_features(df, is_train=True):
-    """
-    Encoder les variables catégorielles du DataFrameeee.
-    """
     df_encoded = df.copy()
 
     if "Gender" in df_encoded.columns:
@@ -74,7 +77,6 @@ def encode_categorical_features(df, is_train=True):
         df_encoded["LoanAmount"] = df_encoded["LoanAmount"].fillna(
             df_encoded["LoanAmount"].mean()
         )
-        # Clip extreme LoanAmount values at inference using stored preprocessing param
         try:
             clip_val = preprocessing_params.get("loanamount_clip", None)
             if (not is_train) and (clip_val is not None):
@@ -84,16 +86,11 @@ def encode_categorical_features(df, is_train=True):
 
     if "Loan_Amount_Term" in df_encoded.columns:
         df_encoded.drop("Loan_Amount_Term", axis=1, inplace=True)
-       # df_encoded["Loan_Amount_Term"] = df_encoded["Loan_Amount_Term"].fillna(360)
-
 
     return df_encoded
 
 
 def handle_missing_values(df, is_train=True):
-    """
-    Gérer les valeurs manquantes et stocker les paramètres de preprocessing.
-    """
     df_clean = df.copy()
     if is_train:
         preprocessing_params["mean_LoanAmount"] = df_clean["LoanAmount"].mean()
@@ -104,20 +101,16 @@ def handle_missing_values(df, is_train=True):
 
 
 def preprocess_data(df, is_train=True):
-    """Applique toutes les étapes de prétraitement"""
     return handle_missing_values(encode_categorical_features(df, is_train), is_train)
 
 
 def prepare_data(train_path, test_path):
-    """
-    Charger et préparer les jeux de données pour l'entraînement et le test.
-    """
     train = pd.read_csv(train_path)
     test = pd.read_csv(test_path)
+
     train_processed = preprocess_data(train, is_train=True)
     test_processed = preprocess_data(test, is_train=False)
 
-    # Store a sensible upper bound for LoanAmount (99th percentile)
     try:
         preprocessing_params["loanamount_clip"] = train_processed["LoanAmount"].quantile(0.99)
     except Exception:
@@ -129,29 +122,22 @@ def prepare_data(train_path, test_path):
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=0.2, random_state=42, stratify=y
     )
-    X_final_test = test_processed.drop(["Loan_ID"], axis=1, errors="ignore")
 
     return {
         "X_train": X_train,
         "X_test": X_test,
         "y_train": y_train,
         "y_test": y_test,
-        "X_final_test": X_final_test,
-        "test_ids": (
-            test_processed["Loan_ID"] if "Loan_ID" in test_processed.columns else None
-        ),
+        "X_final_test": test_processed.drop(["Loan_ID"], axis=1, errors="ignore"),
+        "test_ids": test_processed["Loan_ID"],
+        "trained_columns": X.columns.tolist(),
     }
 
 
-# ----------------------------
-# Modèle KNN
-# ----------------------------
-
-
+# ---------------------------
+#     MODEL + MLflow
+# ---------------------------
 def train_model(X_train, y_train, n_neighbors=15):
-    """
-    Entraîner un modèle KNN avec StandardScaler.
-    """
     scaler = StandardScaler()
     X_train_scaled = scaler.fit_transform(X_train)
     model = KNeighborsClassifier(n_neighbors=n_neighbors)
@@ -160,65 +146,91 @@ def train_model(X_train, y_train, n_neighbors=15):
 
 
 def evaluate_model(model, scaler, X_test, y_test):
-    """
-    Évaluer le modèle KNN.
-    """
     X_test_scaled = scaler.transform(X_test)
     y_pred = model.predict(X_test_scaled)
     accuracy = accuracy_score(y_test, y_pred)
-    print(
-        f"Accuracy: {accuracy:.4f}, Correct: {np.sum(y_test==y_pred)}, Incorrect: {np.sum(y_test!=y_pred)}"
-    )
-    return {"accuracy": accuracy, "predictions": y_pred, "actual": y_test}
+    return {"accuracy": accuracy, "predictions": y_pred}
 
 
-def predict(model, scaler, X_data):
-    """Faire des prédictions sur de nouvelles données"""
-    X_scaled = scaler.transform(X_data)
-    return model.predict(X_scaled)
+def predict(model, scaler, X):
+    X_scaled = scaler.transform(X)
+    predictions = model.predict(X_scaled)
+    return predictions
 
 
-def save_model(model, scaler, file_path, trained_columns=None):
-    """Sauvegarder le modèle, le scaler et les colonnes entrainées (optionnel)."""
-    data_to_save = {
+def save_model(model, scaler, file_path="knn_model.pkl", trained_columns=None):
+    data = {
         "model": model,
         "scaler": scaler,
+        "trained_columns": trained_columns,
         "preprocessing_params": preprocessing_params,
-        "target_encoder": target_encoder,
     }
-    if trained_columns is not None:
-        # ensure it's a plain list for portability
-        data_to_save["trained_columns"] = list(trained_columns)
 
     with open(file_path, "wb") as f:
-        pickle.dump(data_to_save, f)
+        pickle.dump(data, f)
 
-    print(f"Modèle sauvegardé: {file_path}")
-
-
-def load_model(file_path):
-    """Charger un modèle, scaler et (optionnel) les colonnes utilisées lors de l'entraînement.
-
-    Retourne `(model, scaler, trained_columns)` où `trained_columns` peut être `None`
-    si le fichier n'en contient pas.
-    """
-    with open(file_path, "rb") as f:
-        saved_data = pickle.load(f)
-    global preprocessing_params, target_encoder
-    preprocessing_params = saved_data.get("preprocessing_params", preprocessing_params)
-    target_encoder = saved_data.get("target_encoder", target_encoder)
-    trained_columns = saved_data.get("trained_columns", None)
-    return saved_data["model"], saved_data["scaler"], trained_columns
+    return file_path
 
 
 def create_submission(predictions, test_ids, file_name="submission.csv"):
-    """Créer un fichier CSV de soumission"""
-    submission = pd.DataFrame(
-        {
-            "Loan_ID": test_ids,
-            "Loan_Status": ["Y" if p == 1 else "N" for p in predictions],
-        }
-    )
+    submission = pd.DataFrame({
+        "Loan_ID": test_ids,
+        "Loan_Status": ["Y" if p == 1 else "N" for p in predictions],
+    })
+
     submission.to_csv(file_name, index=False)
-    print(f"Fichier de soumission créé : {file_name}")
-    return submission
+    return file_name
+
+
+def load_model(file_path="knn_model.pkl"):
+    """Charge un modèle KNN sauvegardé avec scaler et colonnes entraînées."""
+    with open(file_path, "rb") as f:
+        data = pickle.load(f)
+    return data["model"], data["scaler"], data["trained_columns"]
+
+
+# ---------------------------
+#     PIPELINE MLflow
+# ---------------------------
+def run_mlflow(train_path, test_path, n_neighbors=15):
+    mlflow.set_experiment("Loan Prediction KNN")
+
+    with mlflow.start_run():
+
+        data = prepare_data(train_path, test_path)
+
+        X_train = data["X_train"]
+        X_test = data["X_test"]
+        y_train = data["y_train"]
+        y_test = data["y_test"]
+        trained_columns = data["trained_columns"]
+
+        # Log parameters preprocessing + model
+        mlflow.log_param("n_neighbors", n_neighbors)
+        mlflow.log_param("num_features", len(trained_columns))
+
+        # Train
+        model, scaler = train_model(X_train, y_train, n_neighbors=n_neighbors)
+
+        # Eval
+        results = evaluate_model(model, scaler, X_test, y_test)
+        accuracy = results["accuracy"]
+        mlflow.log_metric("accuracy", accuracy)
+
+        # Save model
+        model_path = save_model(model, scaler, trained_columns=trained_columns)
+        mlflow.log_artifact(model_path)
+
+        # Submission file
+        predictions_final = predict(model, scaler, data["X_final_test"])
+        submission_path = create_submission(predictions_final, data["test_ids"])
+        mlflow.log_artifact(submission_path)
+
+        print(f"MLflow Run Completed ✔ | Accuracy={accuracy:.4f}")
+
+
+# ---------------------------
+#       LANCEMENT
+# ---------------------------
+if __name__ == "__main__":
+    run_mlflow("train.csv", "test.csv", n_neighbors=15)

@@ -1,0 +1,14 @@
+artifact_uri: file:///home/ahmed/ahmed-souilah-ds8-ml_project/mlruns/710724840134969004/a8f423ed9a74492d8d2044c45060bdcd/artifacts
+end_time: 1765034332705
+entry_point_name: ''
+experiment_id: '710724840134969004'
+lifecycle_stage: active
+run_id: a8f423ed9a74492d8d2044c45060bdcd
+run_name: charming-gnu-123
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1765034332577
+status: 3
+tags: []
+user_id: ahmed

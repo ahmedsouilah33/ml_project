@@ -1,0 +1,14 @@
+artifact_uri: file:///home/ahmed/ahmed-souilah-ds8-ml_project/mlruns/710724840134969004/be08afa723004a608bce80f32c87d905/artifacts
+end_time: 1764947952590
+entry_point_name: ''
+experiment_id: '710724840134969004'
+lifecycle_stage: active
+run_id: be08afa723004a608bce80f32c87d905
+run_name: ambitious-moth-188
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1764947952543
+status: 3
+tags: []
+user_id: ahmed

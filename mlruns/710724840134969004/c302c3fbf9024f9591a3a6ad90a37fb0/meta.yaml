@@ -1,0 +1,14 @@
+artifact_uri: file:///home/ahmed/ahmed-souilah-ds8-ml_project/mlruns/710724840134969004/c302c3fbf9024f9591a3a6ad90a37fb0/artifacts
+end_time: 1764947949434
+entry_point_name: ''
+experiment_id: '710724840134969004'
+lifecycle_stage: active
+run_id: c302c3fbf9024f9591a3a6ad90a37fb0
+run_name: useful-ox-941
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1764947949300
+status: 3
+tags: []
+user_id: ahmed

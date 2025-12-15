@@ -9,6 +9,8 @@ PIP := $(VENV)/bin/pip
 REQUIREMENTS := requirements.txt
 MODEL_FILE := knn_model.pkl
 
+FLASK_PORT := 8001
+MLFLOW_PORT := 5050
 # ----------------------------
 # 1. Installation
 # ----------------------------
@@ -94,13 +96,25 @@ deploy:
 	python3 -m uvicorn app:app --reload --host 0.0.0.0 --port 8000
 
 
-	# ----------------------------
 # 12. Lancer l'application Flask
 # ----------------------------
 flask:
-	@echo "=== Running Flask app on http://127.0.0.1:5000 ==="
-	FLASK_APP=flask_app.py FLASK_ENV=development $(VENV)/bin/flask run --host=0.0.0.0 --port=5000
+	@echo "=== Running Flask app on http://127.0.0.1:$(FLASK_PORT) ==="
+	FLASK_APP=flask_app.py FLASK_ENV=development $(VENV)/bin/flask run --host=0.0.0.0 --port=$(FLASK_PORT)
+# ----------------------------
+# 13. Run MLflow UI
+# ----------------------------
+mlflow:
+	@echo "=== Starting MLflow UI on http://127.0.0.1:$(MLFLOW_PORT) ==="
+	$(VENV)/bin/mlflow ui \
+		--backend-store-uri sqlite:///mlflow.db \
+		--default-artifact-root ./mlruns \
+		--host 0.0.0.0 \
+		--port $(MLFLOW_PORT)
 
-# -----
+mlflow-stop:
+	@echo "Arrêt de MLflow..."
+	@pkill -f "mlflow ui" || echo "MLflow n'était pas en cours d'exécution"
+	@echo "✓ MLflow arrêté"	
 
 .PHONY: install prepare train evaluate predict test lint format clean all watch security deploy flask api dev

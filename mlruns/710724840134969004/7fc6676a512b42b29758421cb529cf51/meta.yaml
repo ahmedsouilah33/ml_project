@@ -1,0 +1,14 @@
+artifact_uri: file:///home/ahmed/ahmed-souilah-ds8-ml_project/mlruns/710724840134969004/7fc6676a512b42b29758421cb529cf51/artifacts
+end_time: 1765034336211
+entry_point_name: ''
+experiment_id: '710724840134969004'
+lifecycle_stage: active
+run_id: 7fc6676a512b42b29758421cb529cf51
+run_name: sedate-fly-66
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1765034336094
+status: 3
+tags: []
+user_id: ahmed

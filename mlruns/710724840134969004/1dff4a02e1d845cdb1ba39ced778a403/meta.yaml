@@ -1,0 +1,14 @@
+artifact_uri: file:///home/ahmed/ahmed-souilah-ds8-ml_project/mlruns/710724840134969004/1dff4a02e1d845cdb1ba39ced778a403/artifacts
+end_time: 1764688767111
+entry_point_name: ''
+experiment_id: '710724840134969004'
+lifecycle_stage: active
+run_id: 1dff4a02e1d845cdb1ba39ced778a403
+run_name: tasteful-ray-992
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1764688767068
+status: 3
+tags: []
+user_id: ahmed
