@@ -43,9 +43,18 @@ init_db(DB_PATH)
 #   PIPELINE COMPLET
 # ============================
 def main_pipeline():
-    mlflow.set_tracking_uri(f"sqlite:///{DB_PATH}")
+   ## mlflow.set_tracking_uri(f"sqlite:///{DB_PATH}")
     # Configuration MLflow
-    mlflow.set_tracking_uri("http://127.0.0.1:5050")
+   ## mlflow.set_tracking_uri("http://127.0.0.1:5050")
+   # Configuration MLflow - utilise SQLite en CI, serveur HTTP en local
+    if os.getenv("CI"):  # Détecte si on est dans GitHub Actions
+        mlflow.set_tracking_uri(f"sqlite:///{DB_PATH}")
+        print("✅ MLflow configuré en mode CI (SQLite)")
+    else:
+        mlflow.set_tracking_uri("http://127.0.0.1:5050")
+        print("✅ MLflow configuré en mode local (serveur HTTP)")
+    
+    mlflow.set_experiment("Loan_Prediction_KNN")
     mlflow.set_experiment("Loan_Prediction_KNN")
 
     # Start MLflow run
