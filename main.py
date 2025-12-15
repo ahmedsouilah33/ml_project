@@ -18,7 +18,7 @@ from model_pipeline import (
 )
 
 DB_PATH = os.getenv("DB_PATH", "mlflow.db")  # mlflow.db pour local, variable pour CI
-
+##git
 def init_db(path):
     """Crée la DB et les tables si elles n'existent pas."""
     conn = sqlite3.connect(path)
