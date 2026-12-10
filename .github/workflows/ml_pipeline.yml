@@ -58,14 +58,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: trained-model
-          path: naive_bayes_loan_model.pkl   # ou knn_model.pkl selon ton script
-
-      # 9️⃣ Sauvegarder les prédictions comme artefact
-      - name: Upload predictions CSV
-        uses: actions/upload-artifact@v4
-        with:
-          name: predictions
-          path: predictions.csv              # ou le nom de ton fichier de sortie
+          path: knn_loan_model.pkl
 
 
 env:

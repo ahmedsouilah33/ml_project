@@ -158,7 +158,7 @@ def predict(model, scaler, X):
     return predictions
 
 
-def save_model(model, scaler, file_path="knn_model.pkl", trained_columns=None):
+def save_model(model, scaler, file_path="knn_loan_model.pkl", trained_columns=None):
     data = {
         "model": model,
         "scaler": scaler,
@@ -182,7 +182,7 @@ def create_submission(predictions, test_ids, file_name="submission.csv"):
     return file_name
 
 
-def load_model(file_path="knn_model.pkl"):
+def load_model(file_path="knn_loan_model.pkl"):
     """Charge un modèle KNN sauvegardé avec scaler et colonnes entraînées."""
     with open(file_path, "rb") as f:
         data = pickle.load(f)
